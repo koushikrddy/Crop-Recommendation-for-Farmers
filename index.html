@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Farmer Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px 20px;
+            background: #2e7d32;
+            color: #fff;
+            font-size: 18px;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: auto;
+        }
+
+        .search-bar {
+            flex-shrink: 0;
+            width: 170px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 15px;
+            /* More curve */
+            border: none;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .lang-select {
+            background: white;
+            color: #206524;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Welcome Message Styling */
+        #welcomeMsg {
+            width: 100%;
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin-top: 40px;
+            margin-bottom: 12px;
+            color: #21642b;
+            letter-spacing: 1px;
+        }
+
+        /* Bottom Navbar */
+        .bottombar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            background: #0f7214;
+            padding: 10px 0;
+            font-size: 18px;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+
+        .bottombar button {
+            background: rgb(219, 222, 39);
+            color: black;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 10px;
+            /* Reduced horizontal padding */
+            min-width: 90px;
+            height: 40px;
+            border-radius: 20px;
+            /* More curve */
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bottombar button:hover {
+            background: #e25f0e;
+            transform: scale(1.05);
+        }
+
+        .bottombar button:active {
+            transform: scale(0.95);
+        }
+
+        /* Main Content */
+        .content {
+            padding: 20px;
+            margin-bottom: 90px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 70vh;
+        }
+
+        .page-content {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            max-width: 600px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        /* Crop Buttons Container */
+        .crop-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* Crop Recommendation & Market Price Buttons */
+        .crop-btn {
+            width: 5cm;
+            height: 5cm;
+            border-radius: 50%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: box-shadow 0.3s, transform 0.2s;
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            color: white;
+            font-size: 18px;
+            /* Slightly reduced font size */
+            font-weight: bold;
+            user-select: none;
+            background-color: #2e7d32;
+            line-height: 1.2;
+            padding: 0 6px;
+            /* small horizontal padding */
+            text-align: center;
+        }
+
+        .crop-btn img {
+            width: 48%;
+            height: 48%;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .crop-btn:hover {
+            box-shadow: 0 0 15px black;
+            transform: scale(1.05);
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+            background: url('/rice image.jpg') no-repeat center center/cover;
+        }
+
+        .login-box {
+            background: rgba(252, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 12px;
+            width: 350px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #036b18;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #fbf8f8;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            background: #2e7d32;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-box button:hover {
+            background: #17671b;
+        }
+
+        .lang-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* Dashboard */
+        #dashboard {
+            display: none;
+            min-height: 100vh;
+            background-image: url(/WhatsApp\ Image\ 2025-09-18\ at\ 21.48.38_93e35e16.jpg);
+            background-size: cover;
+            background-position: center;
+            flex-direction: column;
+        }
+
+        /* Crop Recommendation Box */
+        .recommend-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 400px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: 20px auto 0 auto;
+            text-align: left;
+        }
+
+        .recommend-box input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #f4efef;
+            box-sizing: border-box;
+        }
+
+        .recommend-box button {
+            width: 100%;
+            padding: 12px;
+            background: #2e7d32;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .result-list {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .result-item {
+            background: #e0f7d9;
+            border-radius: 10px;
+            padding: 10px;
+            width: 140px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+
+        .result-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        /* Price table */
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .price-table th,
+        .price-table td {
+            border: 1px solid #ddd;
+            padding: 10px 8px;
+            text-align: left;
+        }
+
+        .price-table th {
+            background-color: #2e7d32;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="lang-container">
+            <select id="languageSelectLogin" class="lang-select" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="te">తెలుగు</option>
+            </select>
+        </div>
+        <div class="login-box">
+            <h2 id="loginTitle">Farmer Login</h2>
+            <input type="text" id="username" placeholder="Enter Username" />
+            <input type="password" id="password" placeholder="Enter Password" />
+            <button onclick="login()" id="loginBtn">Login</button>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard-flex">
+        <!-- Top Navbar -->
+        <div class="topbar">
+            <div class="logo" id="logoText">🌱 SmartFarm</div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search..." onkeydown="searchKey(event)" />
+            </div>
+            <select class="lang-select" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="te">తెలుగు</option>
+            </select>
+        </div>
+
+        <!-- Welcome Message -->
+        <div id="welcomeMsg"></div>
+
+        <!-- Main Content -->
+        <div class="content" id="mainContent"></div>
+
+        <!-- Bottom Navbar -->
+        <div class="bottombar">
+            <button onclick="navigate('home')">🏠 Home</button>
+            <button onclick="navigate('ai')">🤖 AI Tool</button>
+            <button onclick="openCamera()">📷 Camera</button>
+            <button onclick="navigate('schemes')">🏛️ Schemes</button>
+            <button onclick="navigate('about')">ℹ About Us</button>
+            <button onclick="navigate('contact')">📞 Contact Us</button>
+        </div>
+    </div>
+
+    <script>
+        const crops = [
+            { name: "Rice", ph: [5, 6.5], moisture: [70, 80], nitrogen: [100, 150], image: "/riceimage.jpg" },
+            { name: "Wheat", ph: [6, 7.5], moisture: [50, 60], nitrogen: [80, 120], image: "/wheatimage.jpg" },
+            { name: "Maize", ph: [5.5, 7], moisture: [50, 60], nitrogen: [100, 150], image: "/miseimage.jpg" },
+            { name: "Millets", ph: [5, 7.5], moisture: [35, 50], nitrogen: [40, 60], image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Millet_crop_in_rabi_season%2C_India.jpg" },
+            { name: "Sugarcane", ph: [6, 7.5], moisture: [65, 75], nitrogen: [150, 200], image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Sugar_cane_field_in_Tamil_Nadu.jpg" },
+            { name: "Cotton", ph: [5.8, 8], moisture: [50, 60], nitrogen: [70, 90], image: "https://upload.wikimedia.org/wikipedia/commons/8/87/Cotton_field_in_Texas.jpg" },
+            { name: "Groundnut", ph: [6, 7], moisture: [45, 55], nitrogen: [30, 50], image: "https://upload.wikimedia.org/wikipedia/commons/e/e2/Groundnut_field_in_A.P..jpg" },
+            { name: "Soybean", ph: [6, 7], moisture: [45, 55], nitrogen: [60, 80], image: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Soybean_field_Wisconsin.jpg" },
+            { name: "Potato", ph: [5, 6.5], moisture: [60, 65], nitrogen: [100, 150], image: "https://upload.wikimedia.org/wikipedia/commons/1/14/Potato_field_in_Andhra_Pradesh.jpg" },
+            { name: "Tomato", ph: [5.5, 7], moisture: [50, 60], nitrogen: [100, 120], image: "https://upload.wikimedia.org/wikipedia/commons/4/49/Tomato_plant.JPG" },
+            { name: "Onion", ph: [6, 7.5], moisture: [50, 60], nitrogen: [70, 100], image: "https://upload.wikimedia.org/wikipedia/commons/f/f3/Onion.jpg" },
+            { name: "Banana", ph: [5.5, 7.5], moisture: [65, 75], nitrogen: [150, 200], image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Banana.JPG" },
+            { name: "Tea", ph: [4.5, 5.5], moisture: [70, 80], nitrogen: [100, 150], image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tea_Garden_Nilgiri%2C_Tamil_Nadu.jpg" },
+            { name: "Coffee", ph: [5, 6.5], moisture: [60, 70], nitrogen: [80, 120], image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Coffee_field_in_Tamil_Nadu%2C_India.JPG" },
+            { name: "Pulses", ph: [6, 7.5], moisture: [40, 50], nitrogen: [20, 40], image: "https://upload.wikimedia.org/wikipedia/commons/f/fb/Mung_bean_field_India.JPG" },
+            { name: "Vegetables", ph: [6, 7], moisture: [50, 60], nitrogen: [50, 100], image: "/vegetables image.jpg" },
+
+        ];
+        let currentUsername = "";
+        let currentPage = "home";
+
+        const translations = {
+            en: {
+                loginTitle: "Farmer Login",
+                usernamePlaceholder: "Enter Username",
+                passwordPlaceholder: "Enter Password",
+                loginBtn: "Login",
+                welcomeMsg: "Welcome! ",
+                cropText: "🌾 Crop Recommendation",
+                marketPriceText: "🌾 Crop Market Price",
+                inputPh: "Enter Soil pH",
+                inputMoisture: "Enter Moisture %",
+                inputNitrogen: "Enter Nitrogen Level (kg/ha)",
+                recommendBtn: "Recommend",
+                homeBtn: "🏠 Home",
+                aiBtn: "🤖 AI Tool",
+                cameraBtn: "📷 Camera",
+                schemesBtn: "🏛️ Schemes",
+                aboutBtn: "ℹ About Us",
+                contactBtn: "📞 Contact Us",
+                aboutContent: "🌱 SmartFarm is a forward-thinking initiative dedicated to revolutionizing agriculture through the power of technology and innovation.At SmartFarm, the vision is to empower farmers with actionable data and intelligent automation that transforms traditional farming into a sustainable, precise, and highly productive enterprise.The journey began with the recognition that agriculture faces mounting challenges: resource scarcity, climate change, population growth, and environmental impact.Our team brings together students, developers, problem-solvers, and agri-enthusiasts determined to leverage cutting-edge tools for real-world farming improvements.We believe true progress in farming comes from collaboration, creativity, and the seamless integration of hardware and software innovations.At the heart of SmartFarm lies a commitment to sustainable agriculture—reducing water waste, optimizing energy use, and preserving soil health for future generations.We utilize Internet of Things (IoT) devices and sensors to collect real-time data on soil moisture, temperature, humidity, and crop conditions.A cloud-powered dashboard offers a user-friendly interface, making advanced farming tools accessible to all skill levels.Seamless connectivity between devices ensures smooth operation from field to phone, keeping farmers informed at every stage.The vision stretches beyond technology—SmartFarm aims to build stronger communities through information sharing and collaborative problem-solving.Workshops and digital resources empower users, demystifying complex agri-tech for practical adoption in local contexts.",
+                contactContent: "Email: support@smartfarm.com<br/>Phone: +91 9876543210",
+                aiContent: "AI-based soil and crop advisory will be here.",
+                cropPriceTitle: "Telangana Government Crop Prices",
+                cropPriceIntro: "Current government crop prices in Telangana (per quintal):",
+                schemesTitle: "Telangana Government Schemes",
+                schemesIntro: "Some important Telangana government schemes for farmers:",
+                schemesList: [
+                    "<b>Rythu Bandhu</b> – Direct income support for farmers.",
+                    "<b>Rythu Bima</b> – State-sponsored life insurance for farmers.",
+                    "<b>Mission Kakatiya</b> – Tank restoration for irrigation.",
+                    "<b>Mission Bhagiratha</b> – Safe drinking water initiative.",
+                    "<b>KCR Kits</b> – Maternal care scheme for women.",
+                    "<b>Aasara Pensions</b> – Social security pensions.",
+                    "<b>Kalyana Lakshmi/Shaadi Mubarak</b> – Financial aid for marriage of girls."
+                ]
+            },
+            hi: {
+                loginTitle: "किसान लॉगिन",
+                usernamePlaceholder: "उपयोगकर्ता नाम दर्ज करें",
+                passwordPlaceholder: "पासवर्ड दर्ज करें",
+                loginBtn: "लॉगिन करें",
+                welcomeMsg: "स्वागत है! ",
+                cropText: "🌾 फसल सिफारिश",
+                marketPriceText: "🌾 फसल बाजार मूल्य",
+                inputPh: "मिट्टी का pH दर्ज करें",
+                inputMoisture: "नमी % दर्ज करें",
+                inputNitrogen: "नाइट्रोजन स्तर (किग्रा/हेक्टेयर) दर्ज करें",
+                recommendBtn: "सिफारिश करें",
+                homeBtn: "🏠 होम",
+                aiBtn: "🤖 एआई टूल",
+                cameraBtn: "📷 कैमरा",
+                schemesBtn: "🏛️ योजनाएं",
+                aboutBtn: "ℹ हमारे बारे में",
+                contactBtn: "📞 संपर्क करें",
+                aboutContent: "यह प्लेटफ़ॉर्म किसानों को फसल सलाह, मिट्टी स्वास्थ्य, और बाज़ार रुझानों में मदद करता है AI और उपग्रह डेटा के जरिए।",
+                contactContent: "ईमेल: support@smartfarm.com<br/>फोन: +91 9876543210",
+                aiContent: "यहां AI आधारित मिट्टी और फसल सलाह होगी।",
+                cropPriceTitle: "तेलंगाना सरकार फसल कीमतें",
+                cropPriceIntro: "तेलंगाना में वर्तमान सरकारी फसल कीमतें (प्रति क्विंटल):",
+                schemesTitle: "तेलंगाना सरकारी योजनाएं",
+                schemesIntro: "किसानों के लिए कुछ मुख्य तेलंगाना सरकारी योजनाएं:",
+                schemesList: [
+                    "<b>रायथु बंधु</b> – किसानों को प्रत्यक्ष आय सहायता।",
+                    "<b>रायथु बीमा</b> – किसानों के लिए सरकारी जीवन बीमा।",
+                    "<b>मिशन काकतीय</b> – सिंचाई के लिए टैंक मरम्मत।",
+                    "<b>मिशन भागीरथ</b> – सुरक्षित पीने के पानी की योजना।",
+                    "<b>KCR किट्स</b> – महिलाओं के लिए मातृत्व देखभाल योजना।",
+                    "<b>आसरा पेंशन</b> – सामाजिक सुरक्षा पेंशन।",
+                    "<b>कल्याण लक्ष्मी / शादी मुबारक</b> – लड़कियों की शादी के लिए आर्थिक सहायता।"
+                ]
+            },
+            te: {
+                loginTitle: "వ్యవసాయ లాగిన్",
+                usernamePlaceholder: "వాడుకరి పేరు నమోదు చేయండి",
+                passwordPlaceholder: "పాస్వర్డ్ నమోదు చేయండి",
+                loginBtn: "లాగిన్ చేయండి",
+                welcomeMsg: "స్వాగతం! ",
+                cropText: "🌾 పంట సిఫార్సులు",
+                marketPriceText: "🌾 పంట మార్కెట్ ధర",
+                inputPh: "మట్టి pH నమోదు చేయండి",
+                inputMoisture: "తేమ % నమోదు చేయండి",
+                inputNitrogen: "నైట్రోజన్ స్థాయి (కిలో/హెక్టార్లో) నమోదు చేయండి",
+                recommendBtn: "సిఫార్సు చేయండి",
+                homeBtn: "🏠 హోమ్",
+                aiBtn: "🤖 AI ఉపకరణం",
+                cameraBtn: "📷 కెమెరా",
+                schemesBtn: "🏛️ పథకాలు",
+                aboutBtn: "ℹ మా గురించి",
+                contactBtn: "📞 మమ్మలిని సంప్రదించండి",
+                aboutContent: "AI మరియు ఉపగ్రహ డేటా ద్వారా రైతులకు పంట సలహాలు, మట్టి ఆరోగ్యం, మరియు మార్కెట్ ధోరణులు అందించే వేదిక.",
+                contactContent: "ఈమెయిల్: support@smartfarm.com<br/>ఫోన్: +91 9876543210",
+                aiContent: "ఇక్కడ AI ఆధారిత మట్టి మరియు పంట సలహాలు అందిస్తారు.",
+                cropPriceTitle: "తెలంగాణా ప్రభుత్వ పంట ధరలు",
+                cropPriceIntro: "తెలంగాణాలో ప్రస్తుతం ప్రభుత్వ పంట ధరలు (ప్రతి క్వింటల్):",
+                schemesTitle: "తెలంగాణ ప్రభుత్వ పథకాలు",
+                schemesIntro: "రైతుల కోసం కొన్ని ముఖ్యమైన తెలంగాణ ప్రభుత్వ పథకాలు:",
+                schemesList: [
+                    "<b>రైతు బంధు</b> – రైతులకు నేరుగా ఆదాయం.",
+                    "<b>రైతు బీమా</b> – రైతులకు ప్రభుత్వ జీవన బీమా.",
+                    "<b>మిషన్ కాకతీయ</b> – సాగునీటి ట్యాంకుల మరమ్మత్తు.",
+                    "<b>మిషన్ భగీరଥ</b> – అందరికీ సాగునీటి పథకం.",
+                    "<b>KCR కిట్స్</b> – మహిళలకు మాతృ జాగ్రత్త పథకం.",
+                    "<b>ఆసరా పెన్షన్లు</b> – సామాజిక భద్రత పెన్షన్లు.",
+                    "<b>కళ్యాణ లక్ష్మి / షాదీ ముబారక్</b> – పెళ్లి కోసం ఆర్థిక సహాయం."
+                ]
+            }
+        };
+
+        const telanganaCropPrices = [
+            { crop: 'Rice', price: '₹1800' },
+            { crop: 'Wheat', price: '₹2000' },
+            { crop: 'Maize', price: '₹1700' },
+            { crop: 'Sugarcane', price: '₹2800' },
+            { crop: 'Cotton', price: '₹5500' },
+            { crop: 'Groundnut', price: '₹4500' },
+            { crop: 'Soybean', price: '₹4000' },
+            { crop: 'Banana', price: '₹1500' },
+            { crop: 'Tea', price: '₹2500' },
+            { crop: 'Coffee', price: '₹3000' }
+        ];
+
+        function login() {
+            let user = document.getElementById("username").value;
+            let pass = document.getElementById("password").value;
+            if (user && pass) {
+                currentUsername = user;
+                document.getElementById("loginPage").style.display = "none";
+                document.getElementById("dashboard").style.display = "flex";
+                const langSelects = document.querySelectorAll(".lang-select");
+                let lang = "en";
+                if (langSelects.length > 0) {
+                    lang = langSelects[0].value;
+                }
+                const t = translations[lang] || translations.en;
+                document.getElementById("welcomeMsg").textContent = t.welcomeMsg + currentUsername;
+                showHomeButtons(lang);
+                changeLanguage(lang);
+                currentPage = "home";
+            } else {
+                alert("Please enter username & password");
+            }
+        }
+
+        function showHomeButtons(lang) {
+            currentPage = "home";
+            const t = translations[lang] || translations.en;
+            document.getElementById("mainContent").innerHTML = `
+                <div class="crop-buttons">
+                    <button class="crop-btn" id="cropRecBtn" onclick="showCropForm()">
+                        <img src="/ICON01.jpg" alt="Crop Icon" />
+                        <div>${t.cropText}</div>
+                    </button>
+                    <button class="crop-btn" id="cropPriceBtn" onclick="showCropPrice()">
+                        <img src="/ICON01.jpg" alt="Market Icon" />
+                        <div>${t.marketPriceText}</div>
+                    </button>
+                </div>`;
+        }
+
+        function showCropForm() {
+            currentPage = "cropForm";
+            const langSelects = document.querySelectorAll(".lang-select");
+            let lang = "en";
+            if (langSelects.length > 0) {
+                lang = langSelects[0].value;
+            }
+            const t = translations[lang] || translations.en;
+            document.getElementById("mainContent").innerHTML = `
+                <div class="crop-buttons">
+                    <button class="crop-btn" id="cropRecBtn" onclick="showCropForm()">
+                        <img src="/ICON01.jpg" alt="Crop Icon" />
+                        <div>${t.cropText}</div>
+                    </button>
+                    <button class="crop-btn" id="cropPriceBtn" onclick="showCropPrice()">
+                        <img src="/ICON01.jpg" alt="Market Icon" />
+                        <div>${t.marketPriceText}</div>
+                    </button>
+                </div>
+                <div class="recommend-box" style="margin-left:auto;margin-right:auto;margin-top:20px;">
+                    <h3>🌾 Crop Recommendation</h3>
+                    <input type="number" id="ph" placeholder="${t.inputPh}" step="0.1" min="0" max="14" />
+                    <input type="number" id="moisture" placeholder="${t.inputMoisture}" step="1" min="0" max="100" />
+                    <input type="number" id="nitrogen" placeholder="${t.inputNitrogen}" step="1" min="0" />
+                    <button onclick="recommendCrop()">${t.recommendBtn}</button>
+                    <div id="result"></div>
+                </div>`;
+        }
+
+        function showCropPrice() {
+            currentPage = "cropPrice";
+            const langSelects = document.querySelectorAll(".lang-select");
+            let lang = "en";
+            if (langSelects.length > 0) {
+                lang = langSelects[0].value;
+            }
+            const t = translations[lang] || translations.en;
+
+            let rows = '';
+            telanganaCropPrices.forEach(item => {
+                rows += `<tr><td>${item.crop}</td><td>${item.price}</td></tr>`;
+            });
+
+            document.getElementById("mainContent").innerHTML = `
+                <div class="crop-buttons">
+                    <button class="crop-btn" id="cropRecBtn" onclick="showCropForm()">
+                        <img src="/ICON01.jpg" alt="Crop Icon" />
+                        <div>${t.cropText}</div>
+                    </button>
+                    <button class="crop-btn" id="cropPriceBtn" onclick="showCropPrice()">
+                        <img src="/ICON01.jpg" alt="Market Icon" />
+                        <div>${t.marketPriceText}</div>
+                    </button>
+                </div>
+                <div class="page-content" style="margin-top:20px;">
+                    <h3>${t.cropPriceTitle}</h3>
+                    <p>${t.cropPriceIntro}</p>
+                    <table class="price-table" >
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price (₹/quintal)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
+
+        function recommendCrop() {
+            let ph = parseFloat(document.getElementById("ph").value);
+            let moisture = parseFloat(document.getElementById("moisture").value);
+            let nitrogen = parseFloat(document.getElementById("nitrogen").value);
+
+            const resultDiv = document.getElementById("result");
+            if (isNaN(ph) || isNaN(moisture) || isNaN(nitrogen)) {
+                resultDiv.innerHTML = `<p style="color:red;">Please enter valid values for all fields.</p>`;
+                return;
+            }
+
+            let matches = crops.filter(crop =>
+                ph >= crop.ph[0] && ph <= crop.ph[1] &&
+                moisture >= crop.moisture[0] && moisture <= crop.moisture[1] &&
+                nitrogen >= crop.nitrogen[0] && nitrogen <= crop.nitrogen[1]
+            );
+
+            if (matches.length > 0) {
+                // Build HTML with names and images
+                let html = `<div class="result-list">`;
+                matches.forEach(crop => {
+                    html += `
+                    <div class="result-item">
+                        <img src="${crop.image}" alt="${crop.name}" />
+                        <div>${crop.name}</div>
+                    </div>`;
+                });
+                html += `</div>`;
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<p>❌ No suitable crop found for given values.</p>`;
+            }
+        }
+
+        function navigate(page) {
+            let content = document.getElementById("mainContent");
+            const langSelects = document.querySelectorAll(".lang-select");
+            let lang = "en";
+            if (langSelects.length > 0) {
+                lang = langSelects[0].value;
+            }
+            const t = translations[lang] || translations.en;
+
+            currentPage = page;
+
+            switch (page) {
+                case 'home':
+                    showHomeButtons(lang);
+                    break;
+                case 'ai':
+                    content.innerHTML = `<div class="page-content"><h2>AI Tool</h2><p>${t.aiContent}</p></div>`;
+                    break;
+                case 'schemes':
+                    content.innerHTML = `<div class="page-content"><h2>${t.schemesTitle}</h2><p>${t.schemesIntro}</p><ul style="margin-top:10px;">${t.schemesList.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+                    break;
+                case 'about':
+                    content.innerHTML = `<div class="page-content"><h2>About Us</h2><p>${t.aboutContent}</p></div>`;
+                    break;
+                case 'contact':
+                    content.innerHTML = `<div class="page-content"><h2>Contact Us</h2><p>${t.contactContent}</p></div>`;
+                    break;
+                case 'camera':
+                    openCamera();
+                    break;
+                default:
+                    content.innerHTML = '';
+            }
+        }
+
+        function openCamera() {
+            alert("📷 Camera feature will be integrated here!");
+        }
+
+        function searchKey(event) {
+            if (event.key === "Enter") {
+                let query = document.getElementById("searchInput").value.toLowerCase().trim();
+                if (query.includes("home")) navigate('home');
+                else if (query.includes("ai")) navigate('ai');
+                else if (query.includes("about")) navigate('about');
+                else if (query.includes("contact")) navigate('contact');
+                else if (query.includes("schemes") || query.includes("scheme")) navigate('schemes');
+                else if (query.includes("camera") || query.includes("cam")) navigate('camera');
+                else alert("Page not found for: " + query);
+                document.getElementById("searchInput").value = "";
+            }
+        }
+
+        function changeLanguage(val) {
+            const t = translations[val] || translations.en;
+
+            // Update login page elements
+            const loginTitle = document.getElementById("loginTitle");
+            if (loginTitle) loginTitle.textContent = t.loginTitle;
+
+            const username = document.getElementById("username");
+            if (username) username.placeholder = t.usernamePlaceholder;
+
+            const password = document.getElementById("password");
+            if (password) password.placeholder = t.passwordPlaceholder;
+
+            const loginBtn = document.getElementById("loginBtn");
+            if (loginBtn) loginBtn.textContent = t.loginBtn;
+
+            // Update dashboard if visible
+            const welcomeMsg = document.getElementById("welcomeMsg");
+            if (welcomeMsg && currentUsername) welcomeMsg.textContent = t.welcomeMsg + currentUsername;
+
+            // Update bottom navbar buttons
+            const buttons = document.querySelectorAll(".bottombar button");
+            if (buttons.length === 6) {
+                buttons[0].textContent = t.homeBtn;
+                buttons[1].textContent = t.aiBtn;
+                buttons[2].textContent = t.cameraBtn;
+                buttons[3].textContent = t.schemesBtn;
+                buttons[4].textContent = t.aboutBtn;
+                buttons[5].textContent = t.contactBtn;
+            }
+
+            // Update mainContent based on currentPage
+            switch (currentPage) {
+                case 'home':
+                    showHomeButtons(val);
+                    break;
+                case 'cropForm':
+                    showCropForm();
+                    break;
+                case 'cropPrice':
+                    showCropPrice();
+                    break;
+                case 'ai':
+                    document.getElementById("mainContent").innerHTML = `<div class="page-content"><h2>AI Tool</h2><p>${t.aiContent}</p></div>`;
+                    break;
+                case 'schemes':
+                    document.getElementById("mainContent").innerHTML = `<div class="page-content"><h2>${t.schemesTitle}</h2><p>${t.schemesIntro}</p><ul style="margin-top:10px;">${t.schemesList.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+                    break;
+                case 'about':
+                    document.getElementById("mainContent").innerHTML = `<div class="page-content"><h2>About Us</h2><p>${t.aboutContent}</p></div>`;
+                    break;
+                case 'contact':
+                    document.getElementById("mainContent").innerHTML = `<div class="page-content"><h2>Contact Us</h2><p>${t.contactContent}</p></div>`;
+                    break;
+            }
+        }
+    </script>
+</body>
+
+</html>
